@@ -1,19 +1,21 @@
 import axios from 'axios';
 
-/**
- * Shared Axios instance configured with the backend API URL from .env
- */
+// Check whether Vercel is reading the environment variable
+console.log("Backend URL:", import.meta.env.VITE_API_URL);
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: `${import.meta.env.VITE_API_URL}/api`,
 });
 
-// Automatically attach JWT token from localStorage to every request
+// Automatically attach JWT token
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
+
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
+
     return config;
   },
   (error) => Promise.reject(error)
